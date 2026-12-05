@@ -251,6 +251,12 @@ footer .soc svg{width:18px;height:18px;fill:#fff}
 }
 @media (max-width:560px){.days{flex-direction:column;gap:12px}.days p{text-align:center}.btn.big{font-size:18px;padding:16px 22px}nav .btn span{display:none}.steps{grid-template-columns:1fr}.hero p.lead{font-size:18px}.fbox,.cbox{padding:24px}}
 </style>
+<!-- Meta Pixel: عدد زوار الموقع ودوسات التحميل وواتساب -->
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init','29356797833941028');fbq('track','PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=29356797833941028&ev=PageView&noscript=1" alt=""></noscript>
 </head>
 <body>
 
@@ -525,6 +531,14 @@ document.querySelectorAll(".dl").forEach(a=>{
   else a.href=DL;
 });
 if(mobile)document.querySelector(".mob-note").style.display="block";
+/* تتبع الدوسات (Meta Pixel) */
+const px=(ev,p)=>{try{window.fbq&&fbq("trackCustom",ev,p||{})}catch(e){}};
+document.addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;
+  if(a.classList.contains("dl"))px(mobile?"DownloadRequestWhatsApp":"Download");
+  else if(/wa\.me/.test(a.href)){px("WhatsAppClick");try{fbq("track","Contact")}catch(e){}}
+  if(a.classList.contains("buy")){try{fbq("track","Lead",{content_name:a.dataset.plan||""})}catch(e){}}
+},true);
+
 
 document.querySelectorAll(".buy").forEach(a=>{a.href=wa("أهلاً، عايز أشتري "+a.dataset.plan+" من دفترك");a.target="_blank";});
 
