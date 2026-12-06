@@ -1835,7 +1835,7 @@ function loginScreen() {
 /* ---------- ربط الأجهزة (مزامنة أونلاين عن طريق Firebase) ---------- */
 const SYNC_COLS = ["products", "customers", "invoices", "payments", "purchases", "transfers", "shifts", "users"];
 const SET_KEYS = ["storeName", "address", "phone", "footer", "currency", "logo", "showLogo", "taxNo", "crNo", "shopType", "paper"];
-let SY = null, fdb = null, fbReady = null, syUnsubs = [], syPushing = false, syAgain = false, syTimer = null, syState = "off", syDevTimer = null;
+let syDevUnsub = null, SY = null, fdb = null, fbReady = null, syUnsubs = [], syPushing = false, syAgain = false, syTimer = null, syState = "off", syDevTimer = null;
 const myDev = () => S.meta.deviceId;
 const shopCode = id => id.slice(0, 5) + "-" + id.slice(5);
 function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = () => rej(new Error("load " + src)); document.head.appendChild(s); }); }
@@ -2015,11 +2015,11 @@ function syncCardBind(el) {
   const sn = $("#sySaveName", el); if (sn) sn.onclick = () => { SY.devName = $("#syName", el).value.trim(); sySave(); syHeartbeat(); toast("اتحفظ ✓", "s"); };
   const lv = $("#syLeave", el); if (lv) lv.onclick = async () => { if (await ask("تفك ربط الجهاز ده؟ البيانات اللي عليه هتفضل، بس مش هيزامن مع باقي الأجهزة.", "فك الربط")) { await syLeave(); pSettings(el); } };
   const dv = $("#syDevs", el);
-  if (dv && SY && navigator.onLine) fbInit().then(() => syBase().collection("devices").get()).then(q => {
+  if (dv && SY && navigator.onLine) fbInit().then(() => { syDevUnsub && syDevUnsub(); syDevUnsub = syBase().collection("devices").onSnapshot(q => { if (!document.body.contains(dv)) { syDevUnsub(); syDevUnsub = null; return; }
     const rows = q.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.seen?.toMillis?.() || 0) - (a.seen?.toMillis?.() || 0));
     dv.innerHTML = rows.length ? `<table class="t">${rows.map(r => { const s = r.seen?.toDate?.(); const on = s && Date.now() - s < 11 * 60e3;
-      return `<tr><td>${r.plat === "mobile" ? "📱" : "💻"} <b>${esc(r.name || r.id)}</b>${r.id === myDev() ? ' <span class="badge b-gray">الجهاز ده</span>' : ""}</td><td>${on ? '<span class="badge b-ok">متصل</span>' : `<span style="font-size:12px">${s ? "آخر ظهور " + dshow(s) + " " + tshow(s) : "—"}</span>`}</td></tr>`; }).join("")}</table>` : "لسه مفيش";
-  }).catch(() => { dv.textContent = "مقدرناش نجيب الأجهزة دلوقتي"; });
+      return `<tr><td>${r.plat === "mobile" ? "📱" : "💻"} <b>${esc(r.name || r.id)}</b>${r.id === myDev() ? ' <span class="badge b-gray">الجهاز ده</span>' : ""}</td><td>${on ? '<span class="badge b-ok">متصل</span>' : `<span style="font-size:12px">${s ? "آخر ظهور " + dshow(s) + " " + tshow(s) : "—"}</span>`}</td></tr>`; }).join("")}</table><p style="font-size:12.5px;margin-top:6px">تقدر تربط أي عدد أجهزة — اكتب الكود على أي موبايل أو كمبيوتر تاني.</p>` : "لسه مفيش";
+  }, () => { dv.textContent = "مقدرناش نجيب الأجهزة دلوقتي"; }); }).catch(() => { dv.textContent = "مقدرناش نجيب الأجهزة دلوقتي"; });
 }
 function devSalesCard() {
   if (!SY || isCashier()) return "";
