@@ -272,6 +272,9 @@ footer .soc svg{width:18px;height:18px;fill:#fff}
 .msheet .btn{width:100%;justify-content:center;margin-top:10px;font-size:17px}
 .msheet .row{display:flex;gap:10px}.msheet .row .btn{flex:1;font-size:15px;padding:13px 10px;background:#F1F5F9;color:var(--navy);box-shadow:none}
 .msheet .steps-m{background:#F1F5F9;border-radius:14px;padding:12px 14px;margin-top:12px;font-size:14px;line-height:2;color:var(--navy)}
+.dtabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#F1F5F9;border-radius:16px;padding:6px;margin:4px 0 14px}.dtabs button{border:0;border-radius:12px;padding:12px 6px;font:inherit;font-weight:800;font-size:16px;background:transparent;color:var(--navy);cursor:pointer}.dtabs button.on{background:#fff;box-shadow:0 3px 10px rgba(15,39,68,.12)}
+.dpane{display:none}.dpane.on{display:block}
+@media (min-width:861px){.msheet{align-items:center}.msheet .box{border-radius:24px}}
 .msheet .ok{display:none;text-align:center;color:var(--green);font-weight:800;margin-top:8px}
 </style>
 <!-- Meta Pixel: عدد زوار الموقع ودوسات التحميل وواتساب -->
@@ -552,16 +555,24 @@ fbq('init','29356797833941028');fbq('track','PageView');
 
 <div class="msheet" id="msheet" role="dialog" aria-modal="true" aria-labelledby="msh-t"><div class="box">
   <button class="x" type="button" aria-label="إغلاق" data-close>✕</button>
-  <h3 id="msh-t">دفترك على موبايلك 📱</h3>
-  <p>افتح نسخة الموبايل وجرّبها 5 أيام ببلاش — بتشتغل من غير نت.</p>
-  <a class="btn btn-y" id="msh-app" href="Daftarak.apk" download style="font-size:19px;padding:16px">📲 حمّل تطبيق دفترك</a>
-  <div class="steps-m" id="msh-steps"><b>بعد التحميل:</b> افتح الملف ← دوس <b>«تثبيت»</b><br><span style="font-size:13px;color:#64748B">لو ظهرت رسالة «مصدر غير معروف» دوس «الإعدادات» ← «السماح من هذا المصدر» وارجع كمّل التثبيت.</span><br><a href="app/" style="font-size:13px">أو افتح نسخة الويب من غير تحميل</a></div>
-  <p style="margin-top:14px">شوف خطوات التنزيل في أقل من دقيقة 👇</p>
-  <video src="img/install-mobile.mp4" poster="img/install-mobile.jpg" controls playsinline preload="none"></video>
+  <h3 id="msh-t">هتشغّل دفترك على إيه؟</h3>
+  <p>اختار الجهاز، وجرّبه 5 أيام ببلاش — بيشتغل من غير نت.</p>
+  <div class="dtabs"><button type="button" data-d="m">📱 موبايل</button><button type="button" data-d="pc">💻 كمبيوتر / لاب</button></div>
+  <div class="dpane" id="pane-m">
+    <a class="btn btn-y" id="msh-app" href="Daftarak.apk" download style="font-size:19px;padding:16px">📲 حمّل تطبيق دفترك</a>
+    <div class="steps-m" id="msh-steps"><b>بعد التحميل:</b> افتح الملف ← دوس <b>«تثبيت»</b><br><span style="font-size:13px;color:#64748B">لو ظهرت رسالة «مصدر غير معروف» دوس «الإعدادات» ← «السماح من هذا المصدر» وارجع كمّل التثبيت.</span><br><a href="app/" style="font-size:13px">أو افتح نسخة الويب من غير تحميل</a></div>
+    <p style="margin-top:14px">شوف خطوات التنزيل على الموبايل في أقل من دقيقة 👇</p>
+    <video src="img/install-mobile.mp4" poster="img/install-mobile.jpg" controls playsinline preload="none"></video>
+  </div>
+  <div class="dpane" id="pane-pc">
+    <a class="btn btn-y" id="msh-pc" href="#" style="font-size:19px;padding:16px">⬇️ حمّل دفترك للكمبيوتر</a>
+    <div class="steps-m" id="msh-pcsteps"><b>بعد التحميل:</b> افتح ملف <b>Daftarak.html</b> بكروم أو إيدج — من غير تسطيب.<br><span style="font-size:13px;color:#64748B">وخليه على سطح المكتب وافتحه منه كل يوم.</span></div>
+    <div id="msh-pcshare" style="display:none"><div class="row"><button class="btn" type="button" id="msh-share">📤 ابعت اللينك لنفسك</button><button class="btn" type="button" id="msh-copy">📋 انسخ اللينك</button></div><div class="ok" id="msh-ok">✅ اتنسخ! افتحه على الكمبيوتر</div></div>
+    <p style="margin-top:14px">شوف خطوات التشغيل على الكمبيوتر في أقل من دقيقة 👇</p>
+    <video src="img/install-pc.mp4" poster="img/install-pc.jpg" controls playsinline preload="none"></video>
+  </div>
+  <p style="margin-top:12px;font-size:14px">🔗 عندك أكتر من جهاز أو فرع؟ اربطهم ببعض مجانًا من الإعدادات.</p>
   <a class="btn btn-wa" id="msh-wa" target="_blank"><svg viewBox="0 0 32 32" style="fill:#fff;width:24px;height:24px"><use href="#wa"/></svg> محتاج مساعدة؟ كلمنا واتساب</a>
-  <p style="margin-top:12px">وهتشتغل كمان على كمبيوتر المحل؟ ابعت اللينك لنفسك واربطهم ببعض مجانًا 🔗</p>
-  <div class="row"><button class="btn" type="button" id="msh-share">📤 ابعت اللينك لنفسك</button><button class="btn" type="button" id="msh-copy">📋 انسخ اللينك</button></div>
-  <div class="ok" id="msh-ok">✅ اتنسخ!</div>
 </div></div>
 <a class="fab" href="https://wa.me/201557854717?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D8%B9%D9%86%D8%AF%D9%8A%20%D8%B3%D8%A4%D8%A7%D9%84%20%D8%B9%D9%86%20%D8%AF%D9%81%D8%AA%D8%B1%D9%83" target="_blank" aria-label="واتساب"><svg viewBox="0 0 32 32"><use href="#wa"/></svg></a>
 
@@ -574,16 +585,20 @@ const px=(ev,p)=>{try{window.fbq&&fbq("trackCustom",ev,p||{})}catch(e){}};
 
 const SITE="https://daftarak-eg.github.io/";
 const sh=document.getElementById("msheet");
-document.querySelectorAll(".dl").forEach(a=>{
-  if(mobile){a.href="#";a.addEventListener("click",e=>{e.preventDefault();sh.classList.add("on");px("MobileSheetOpen");});}
-  else a.href=DL;
-});
+const setD=d=>{document.querySelectorAll(".dtabs button").forEach(b=>b.classList.toggle("on",b.dataset.d===d));document.querySelectorAll(".dpane").forEach(p=>p.classList.toggle("on",p.id==="pane-"+d));sh.querySelectorAll("video").forEach(v=>v.pause());};
+document.querySelectorAll(".dtabs button").forEach(b=>b.onclick=()=>{setD(b.dataset.d);px("DeviceChoice",{d:b.dataset.d});});
+document.querySelectorAll(".dl").forEach(a=>{a.href="#";a.addEventListener("click",e=>{e.preventDefault();setD(mobile?"m":"pc");sh.classList.add("on");px("MobileSheetOpen");});});
+const pcBtn=document.getElementById("msh-pc");
+if(mobile){pcBtn.style.display="none";document.getElementById("msh-pcsteps").innerHTML="<b>البرنامج على الكمبيوتر:</b> ابعت اللينك لنفسك وافتحه على كمبيوتر المحل بكروم أو إيدج ← دوس «حمّل».";document.getElementById("msh-pcshare").style.display="block";}
+else{pcBtn.href=DL;pcBtn.addEventListener("click",()=>px("Download"));
+  const mApp0=document.getElementById("msh-app");mApp0.removeAttribute("download");mApp0.href="#";mApp0.textContent="📱 افتح daftarak-eg.github.io من موبايلك";mApp0.style.pointerEvents="none";
+  document.getElementById("msh-steps").innerHTML="<b>من موبايلك:</b> افتح الموقع ودوس «حمّل» ← «📱 موبايل» ← «حمّل تطبيق دفترك».<br><span style=\"font-size:13px;color:#64748B\">أندرويد: تطبيق بيتثبت في ثواني • آيفون: من سفاري ← إضافة إلى الشاشة الرئيسية</span>";}
 document.getElementById("msh-wa").href=wa("أهلاً، عايز أجرب دفترك 📱💻");
 sh.addEventListener("click",e=>{if(e.target===sh||e.target.closest("[data-close]")){sh.classList.remove("on");const v=sh.querySelector("video");v&&v.pause();}});
 const IOS=/iPhone|iPad|iPod/i.test(navigator.userAgent),mApp=document.getElementById("msh-app");
 if(IOS){mApp.href="app/";mApp.removeAttribute("download");mApp.textContent="📲 افتح نسخة الموبايل";document.getElementById("msh-steps").innerHTML="<b>عشان تبقى أيقونة على الشاشة:</b><br>من سفاري دوس ⬆️ ← <b>إضافة إلى الشاشة الرئيسية</b> ← <b>إضافة</b>";}
-mApp.addEventListener("click",()=>px(IOS?"MobileAppOpen":"ApkDownload"));
-sh.querySelector("video").addEventListener("play",()=>px("InstallVideoPlay"),{once:true});
+if(mobile)mApp.addEventListener("click",()=>px(IOS?"MobileAppOpen":"ApkDownload"));
+sh.querySelectorAll("video").forEach(v=>v.addEventListener("play",()=>px("InstallVideoPlay"),{once:true}));
 const okMsg=()=>{const o=document.getElementById("msh-ok");o.style.display="block";setTimeout(()=>o.style.display="none",3000);};
 const copyLink=()=>{px("CopyLink");(navigator.clipboard?navigator.clipboard.writeText(SITE):Promise.reject()).then(okMsg).catch(()=>{prompt("انسخ اللينك:",SITE)});};
 document.getElementById("msh-copy").onclick=copyLink;
@@ -594,7 +609,7 @@ if(mobile)document.querySelector(".mob-note").style.display="block";
 /* تتبع الدوسات (Meta Pixel) */
 
 document.addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;
-  if(a.classList.contains("dl")){if(!mobile)px("Download");}
+  if(a.classList.contains("dl")){}
   else if(/wa\.me/.test(a.href)){px("WhatsAppClick");try{fbq("track","Contact")}catch(e){}}
   if(a.classList.contains("buy")){try{fbq("track","Lead",{content_name:a.dataset.plan||""})}catch(e){}}
 },true);
