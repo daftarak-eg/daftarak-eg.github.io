@@ -293,6 +293,10 @@ table.t{width:100%;border-collapse:collapse}
   .bars{height:140px}.bars .bar span{font-size:9.5px}
   .banner{flex-wrap:wrap}
 }
+
+.inst-bar{position:fixed;bottom:12px;left:8px;right:8px;z-index:85;display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:10px 12px;box-shadow:0 12px 34px rgba(15,23,42,.28);border:2px solid var(--yellow);animation:pop .25s}
+.inst-bar img{width:42px;height:42px;border-radius:11px}
+.inst-bar div{flex:1;min-width:0}.inst-bar b{display:block;color:var(--navy);font-size:15px}.inst-bar small{display:block;color:var(--muted);font-size:12px}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0F2744"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="دفترك"><link rel="apple-touch-icon" href="icon-192.png"></head>
 <body>
@@ -1820,6 +1824,24 @@ function loginScreen() {
 
 /* ================= boot ================= */
 
+/* ---------- install as app (PWA) ---------- */
+let installEvt = null;
+const isStandalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const isIOS = () => /iPhone|iPad|iPod/i.test(navigator.userAgent);
+const isPhone = () => /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; installBar(); });
+addEventListener("appinstalled", () => { installEvt = null; $("#instBar")?.remove(); toast("دفترك اتثبت على موبايلك ✓", "s"); });
+function installBar() {
+  if (isStandalone() || !/^https?:/.test(location.protocol) || !isPhone() || $("#instBar") || localStorage.getItem("df_inst_hide") === dkey(new Date())) return;
+  if (!installEvt && !isIOS()) return;
+  document.body.insertAdjacentHTML("beforeend", `<div id="instBar" class="inst-bar"><img src="icon-192.png" alt=""><div><b>ثبّت دفترك على موبايلك</b><small>يبقى أيقونة على الشاشة ويفتح زي أي تطبيق</small></div><button class="btn y sm" id="instGo">تثبيت</button><button class="icon-btn" id="instX">${I("x")}</button></div>`);
+  $("#instX").onclick = () => { localStorage.setItem("df_inst_hide", dkey(new Date())); $("#instBar").remove(); };
+  $("#instGo").onclick = async () => {
+    if (installEvt) { installEvt.prompt(); const r = await installEvt.userChoice; installEvt = null; if (r.outcome === "accepted") $("#instBar")?.remove(); return; }
+    modal({ title: "ثبّت دفترك على الآيفون", body: `<div style="line-height:2.3;font-size:16px">1️⃣ افتح الرابط ده من <b>سفاري</b><br>2️⃣ دوس زرار المشاركة <b>⬆️</b> اللي تحت<br>3️⃣ اختار <b>«إضافة إلى الشاشة الرئيسية»</b><br>4️⃣ دوس <b>«إضافة»</b> — وهتلاقي أيقونة دفترك على الشاشة</div>` });
+  };
+}
+
 /* ---------- mobile shell: menu drawer + floating cart bar ---------- */
 let mcartSeen = false, mcartObs = null;
 function mobileShell() {
@@ -1861,6 +1883,7 @@ async function boot() {
   if (S.settings.password) { $("#ver").insertAdjacentHTML("afterend", `<button class="btn o sm" id="logout" style="width:100%;margin-top:8px;background:transparent;color:#94A3B8;border-color:#334155">${I("lock")} قفل / تبديل المستخدم</button>`); $("#logout").onclick = () => location.reload(); }
   localStorage.removeItem("df_boot_pending");
   go(isCashier() ? "pos" : "home");
+  setTimeout(installBar, 2500);
   if (!S.meta.onboarded) onboarding();
   else if (!S.settings.shopType && !isCashier()) shopTypeModal(true);
   checkUpdate(); setInterval(checkUpdate, 6 * 3600e3);
