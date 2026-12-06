@@ -431,7 +431,7 @@ let saveTimer = null;
 function save() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(async () => {
-    try { await DB.set("state", S); localStorage.setItem("df_meta", JSON.stringify(S.meta)); autoBackup(); }
+    try { await DB.set("state", S); localStorage.setItem("df_meta", JSON.stringify(S.meta)); autoBackup(); syncSoon(); }
     catch (e) { toast("حصلت مشكلة في الحفظ: " + e.message, "e"); }
   }, 150);
 }
@@ -548,6 +548,7 @@ function topChips() {
   if (S.settings.password || multiUsers()) h += `<span class="chip">👤 ${esc(currentUser.name)}${isCashier() ? " (كاشير)" : ""}</span>`;
   h += `<button class="chip" id="shiftChip" style="cursor:pointer;background:#EEF2FF;border-color:#C7D2FE;color:#3730A3">${I("lock")} تقفيل الوردية</button>`;
   if (updateInfo) h += `<span class="chip trial" data-upd>${I("refresh")} تحديث جديد ${esc(updateInfo.version)}</span>`;
+  h += syChipHTML();
   h += `<span class="chip">${dshow(new Date())}</span>`;
   el.innerHTML = h;
   const a = $("[data-act]", el); if (a) a.onclick = activationModal;
@@ -592,6 +593,7 @@ function pHome(el) {
       ${kpi("عدد الفواتير", ti.length, "receipt", "#DBEAFE", "var(--blue)")}
       ${kpi("أصناف محتاجة تتطلب", low.length, "alert", "#FEE2E2", "var(--red)")}
     </div>
+    ${devSalesCard()}
     <div class="grid" style="grid-template-columns:1.6fr 1fr;margin-top:16px">
       <div class="card"><h3>${I("chart")} مبيعات آخر 7 أيام</h3>
         <div class="bars">${days.map(([d, v]) => `<div class="bar"><i style="height:${(v / mx) * 100}%" data-v="${fmt(v)}"></i><span>${dn[d.getDay()]}</span></div>`).join("")}</div></div>
@@ -749,7 +751,7 @@ function checkout(print) {
   }
   const inv = { no: S.nextInvoice++, date: new Date().toISOString(), items: cart.map(c => ({ ...c })), sub: r2(sub), discount: r2(cartDisc),
     total: r2(sub - cartDisc), method: payMethod, customer: cname, cid, phone: cphone, paid: num($("#paid").value), status: "paid",
-    user: currentUser.name, userId: currentUser.id, shiftId: ensureShift().id };
+    user: currentUser.name, userId: currentUser.id, shiftId: ensureShift().id, id: uid(), dev: S.meta.deviceId, devName: SY ? SY.devName : "" };
   if (payMethod === "آجل") inv.paid = Math.min(inv.paid, inv.total);
   inv.items.forEach(x => { const p = prodById(x.pid); if (p) p.stock = r2(p.stock - x.qty); });
   S.invoices.push(inv); save(); statsSoon(); setTimeout(() => afterSale(inv), 300);
@@ -1415,6 +1417,7 @@ function pSettings(el) {
   const st = S.settings, owned = ADDONS.filter(x => has(x.id)).length;
   el.innerHTML = `<div class="grid g2" style="align-items:start">
     <div>
+    ${syncCardHTML()}
     <div class="card" style="margin-bottom:16px"><h3>🏪 بيانات المحل (بتظهر على الفاتورة)</h3><div class="fields">
       <div class="full"><label class="f">اسم المحل</label><input class="inp" data-s="storeName" value="${esc(st.storeName)}"></div>
       <div class="full"><label class="f">نوع النشاط</label><div class="row"><div class="inp" style="background:var(--soft);font-weight:700">${st.shopType ? SHOPS[st.shopType][0] + " " + SHOPS[st.shopType][1] : "لسه متحددش"}</div><button class="btn o" id="chType">تغيير</button></div></div>
@@ -1518,10 +1521,12 @@ function pSettings(el) {
   };
   $$("[data-du]", el).forEach(b => b.onclick = async () => { const u = S.users.find(x => x.id === b.dataset.du); if (await ask(`تمسح المستخدم «${esc(u.name)}»؟`, "امسح")) { S.users = S.users.filter(x => x !== u); save(); pSettings(el); } });
   $("#wipe").onclick = async () => {
+    if (SY) return toast("الجهاز ده مربوط بأجهزة تانية — فك الربط الأول قبل ما تمسح", "e");
     if (!await ask("ده هيمسح كل الأصناف والفواتير والمشتريات والديون نهائيًا. اعمل نسخة احتياطية الأول! متأكد؟", "أيوه امسح كل حاجة")) return;
     const meta = S.meta; S = blank(); S.meta = meta; S.meta.onboarded = true; save(); toast("اتمسح كل حاجة"); go("home");
   };
   $("[data-act]", el).onclick = activationModal;
+  syncCardBind(el);
 }
 
 /* ---------- updates ---------- */
@@ -1825,6 +1830,198 @@ function loginScreen() {
 
 /* ================= boot ================= */
 
+/* ---------- ربط الأجهزة (مزامنة أونلاين عن طريق Firebase) ---------- */
+const SYNC_COLS = ["products", "customers", "invoices", "payments", "purchases", "transfers", "shifts", "users"];
+const SET_KEYS = ["storeName", "address", "phone", "footer", "currency", "logo", "showLogo", "taxNo", "crNo", "shopType", "paper"];
+let SY = null, fdb = null, fbReady = null, syUnsubs = [], syPushing = false, syAgain = false, syTimer = null, syState = "off", syDevTimer = null;
+const myDev = () => S.meta.deviceId;
+const shopCode = id => id.slice(0, 5) + "-" + id.slice(5);
+function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = () => rej(new Error("load " + src)); document.head.appendChild(s); }); }
+function fbInit() {
+  if (fbReady) return fbReady;
+  fbReady = (async () => {
+    if (!FB || !FB.apiKey) throw new Error("no firebase");
+    const b = "https://www.gstatic.com/firebasejs/10.12.2/";
+    if (!window.firebase || !firebase.firestore) { await loadScript(b + "firebase-app-compat.js"); await loadScript(b + "firebase-auth-compat.js"); await loadScript(b + "firebase-firestore-compat.js"); }
+    const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(FB);
+    if (!firebase.auth().currentUser) await firebase.auth().signInAnonymously();
+    fdb = firebase.firestore(app); return fdb;
+  })().catch(e => { fbReady = null; throw e; });
+  return fbReady;
+}
+const syBase = () => fdb.collection("shops").doc(SY.shopId);
+const syTS = () => firebase.firestore.FieldValue.serverTimestamp();
+const prodJSON = r => JSON.stringify({ ...r, stock: undefined, wh: undefined });
+const setJSON = () => JSON.stringify(Object.fromEntries(SET_KEYS.map(k => [k, S.settings[k]])));
+const hh = s => h53(s).toString(36);
+function syEnsureIds() { S.invoices.forEach(i => { if (!i.id) i.id = "n" + i.no; }); SYNC_COLS.forEach(c => (S[c] || []).forEach(r => { if (!r.id) r.id = uid(); })); }
+async function sySave() { try { await DB.set("sync", SY); } catch { } }
+function syChip(st) { syState = st; const c = $("#syncChip"); if (c) c.outerHTML = syChipHTML(); }
+function syChipHTML() {
+  if (!SY) return "";
+  const m = { ok: ["#DCFCE7", "#166534", "🔗 الأجهزة متزامنة"], busy: ["#DBEAFE", "#1E40AF", "🔄 بيزامن..."], off: ["#F1F5F9", "#475569", "📴 من غير نت — هيزامن لما النت يرجع"], err: ["#FEE2E2", "#991B1B", "⚠️ مشكلة في الربط"] }[syState] || ["#F1F5F9", "#475569", "🔗 ربط الأجهزة"];
+  return `<span class="chip" id="syncChip" style="background:${m[0]};color:${m[1]};border-color:transparent">${m[2]}</span>`;
+}
+function syncSoon(ms = 2500) { if (!SY) return; clearTimeout(syTimer); syTimer = setTimeout(() => syPush().catch(() => { }), ms); }
+async function syPush() {
+  if (!SY || !navigator.onLine) { if (SY) syChip("off"); return; }
+  if (syPushing) { syAgain = true; return; }
+  syPushing = true;
+  try {
+    await fbInit(); syEnsureIds();
+    const recs = [], m = {}, w = {}, seen = new Set();
+    for (const col of SYNC_COLS) for (const r of (S[col] || [])) {
+      const k = col + "/" + r.id; seen.add(k);
+      const js = col === "products" ? prodJSON(r) : JSON.stringify(r), h = hh(js);
+      if (SY.snap[k] !== h) recs.push({ k, col, id: r.id, js, h });
+      if (col === "products") {
+        const ds = r2(num(r.stock) - (SY.stk[r.id] || 0)); if (ds) m[r.id] = ds;
+        const dw = r2(num(r.wh) - (SY.wh[r.id] || 0)); if (dw) w[r.id] = dw;
+      }
+    }
+    for (const k in SY.snap) if (k !== "settings/shop" && !seen.has(k)) { const [col, ...rest] = k.split("/"); recs.push({ k, col, id: rest.join("/"), del: true }); }
+    const sj = setJSON(); if (SY.snap["settings/shop"] !== hh(sj)) recs.push({ k: "settings/shop", col: "settings", id: "shop", js: sj, h: hh(sj) });
+    const hasD = Object.keys(m).length || Object.keys(w).length;
+    if (!recs.length && !hasD) { syChip("ok"); return; }
+    syChip("busy");
+    const base = syBase(), dev = myDev(), ts = syTS(), ops = [];
+    recs.forEach(r => ops.push(b => b.set(base.collection("recs").doc(r.k.replace("/", "__")), r.del ? { col: r.col, id: r.id, del: true, dev, at: ts } : { col: r.col, id: r.id, data: r.js, dev, at: ts })));
+    const seq = SY.seq + 1;
+    if (hasD) ops.push(b => b.set(base.collection("deltas").doc(dev + "_" + seq), { dev, seq, m, w, at: ts }));
+    for (let i = 0; i < ops.length; i += 400) { const b = fdb.batch(); ops.slice(i, i + 400).forEach(f => f(b)); await b.commit(); }
+    recs.forEach(r => { if (r.del) delete SY.snap[r.k]; else SY.snap[r.k] = r.h; });
+    for (const p in m) SY.stk[p] = r2((SY.stk[p] || 0) + m[p]);
+    for (const p in w) SY.wh[p] = r2((SY.wh[p] || 0) + w[p]);
+    if (hasD) SY.seq = seq;
+    await sySave(); syChip("ok");
+  } catch (e) { console.warn("sync push", e); syChip(navigator.onLine ? "err" : "off"); }
+  finally { syPushing = false; if (syAgain) { syAgain = false; syncSoon(500); } }
+}
+function syApplyRec(d) {
+  if (d.col === "settings") { try { Object.assign(S.settings, JSON.parse(d.data)); SY.snap["settings/shop"] = hh(d.data); } catch { } return; }
+  const arr = S[d.col]; if (!Array.isArray(arr)) return;
+  const k = d.col + "/" + d.id, i = arr.findIndex(x => x.id === d.id);
+  if (d.del) { if (i >= 0) arr.splice(i, 1); delete SY.snap[k]; return; }
+  let r; try { r = JSON.parse(d.data); } catch { return; }
+  if (d.col === "products") { const old = i >= 0 ? arr[i] : null; r.stock = old ? old.stock : 0; r.wh = old ? old.wh : 0; }
+  if (i >= 0) arr[i] = r; else arr.push(r);
+  SY.snap[k] = hh(d.data);
+  if (d.col === "invoices" && num(r.no) >= S.nextInvoice) S.nextInvoice = num(r.no) + 1;
+}
+function syApplyDelta(d) {
+  for (const p in (d.m || {})) { const x = prodById(p); if (x) x.stock = r2(num(x.stock) + d.m[p]); SY.stk[p] = r2((SY.stk[p] || 0) + d.m[p]); }
+  for (const p in (d.w || {})) { const x = prodById(p); if (x) x.wh = r2(num(x.wh) + d.w[p]); SY.wh[p] = r2((SY.wh[p] || 0) + d.w[p]); }
+}
+let syRedrawT = null;
+function syChanged() {
+  sySave(); save();
+  clearTimeout(syRedrawT);
+  syRedrawT = setTimeout(() => {
+    if ($(".ov") || document.activeElement?.matches("input,textarea,select")) return;
+    if (current === "pos") { typeof drawGrid === "function" && drawGrid(); } else go(current);
+  }, 400);
+}
+function syListen() {
+  syUnsubs.forEach(u => u()); syUnsubs = [];
+  const base = syBase(), mine = myDev(), T = firebase.firestore.Timestamp;
+  syUnsubs.push(base.collection("recs").where("at", ">=", T.fromMillis(SY.recAt || 0)).orderBy("at").onSnapshot(q => {
+    let ch = false;
+    q.docChanges().forEach(c => {
+      if (c.type === "removed") return; const d = c.doc.data(); if (!d.at) return;
+      SY.recAt = Math.max(SY.recAt || 0, d.at.toMillis());
+      if (d.dev === mine && !SY.loadAll) return;
+      syApplyRec(d); ch = true;
+    });
+    if (SY.loadAll === "recs" || SY.loadAll === true) SY.loadAll = SY.loadAll === true ? "deltas" : false;
+    if (ch) syChanged(); else sySave();
+    syChip("ok");
+  }, e => { console.warn("sync recs", e); syChip("err"); }));
+  syUnsubs.push(base.collection("deltas").where("at", ">=", T.fromMillis(SY.delAt || 0)).orderBy("at").onSnapshot(q => {
+    let ch = false;
+    q.docChanges().forEach(c => {
+      if (c.type === "removed") return; const d = c.doc.data(); if (!d.at) return;
+      SY.delAt = Math.max(SY.delAt || 0, d.at.toMillis());
+      if (d.dev === mine) { if (SY.joining && d.seq > SY.seq) { SY.seq = d.seq; syApplyDelta(d); ch = true; } return; }
+      if (d.seq <= (SY.applied[d.dev] || 0)) return;
+      SY.applied[d.dev] = d.seq; syApplyDelta(d); ch = true;
+    });
+    if (SY.joining) { SY.joining = false; SY.loadAll = false; }
+    if (ch) syChanged(); else sySave();
+  }, e => { console.warn("sync deltas", e); syChip("err"); }));
+}
+async function syHeartbeat() {
+  if (!SY || !fdb || !navigator.onLine) return;
+  try { await syBase().collection("devices").doc(myDev()).set({ name: SY.devName || "", ver: VERSION, user: currentUser.name, seen: syTS(), plat: /Android|iPhone|iPad/i.test(navigator.userAgent) ? "mobile" : "pc" }, { merge: true }); } catch { }
+}
+async function syStart() {
+  if (!SY) return;
+  if (!navigator.onLine) { syChip("off"); return; }
+  try { await fbInit(); syListen(); syPush(); syHeartbeat(); clearInterval(syDevTimer); syDevTimer = setInterval(syHeartbeat, 5 * 60e3); }
+  catch (e) { console.warn("sync start", e); syChip("err"); }
+}
+function syNewState(id, devName) { return { shopId: id, devName, snap: {}, stk: {}, wh: {}, seq: 0, applied: {}, recAt: 0, delAt: 0 }; }
+async function syCreate(devName) {
+  await fbInit();
+  const id = Array.from({ length: 10 }, () => ALPH[Math.floor(Math.random() * 32)]).join("");
+  await fdb.collection("shops").doc(id).set({ name: S.settings.storeName || "", owner: myDev(), created: syTS() });
+  SY = syNewState(id, devName); syEnsureIds(); await sySave(); await syPush(); await syStart();
+}
+async function syJoin(code, devName) {
+  const id = code.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (id.length !== 10) throw new Error("الكود لازم يكون 10 حروف وأرقام");
+  await fbInit();
+  const d = await fdb.collection("shops").doc(id).get();
+  if (!d.exists) throw new Error("الكود ده مش موجود — اتأكد منه");
+  manualBackupSilent();
+  SYNC_COLS.forEach(c => S[c] = []); S.nextInvoice = 1001;
+  SY = syNewState(id, devName); SY.loadAll = true; SY.joining = true;
+  await sySave(); save(); await syStart();
+}
+async function syLeave() { syUnsubs.forEach(u => u()); syUnsubs = []; clearInterval(syDevTimer); SY = null; try { await DB.set("sync", null); } catch { } topChips(); }
+function syncCardHTML() {
+  if (isCashier()) return "";
+  if (!SY) return `<div class="card" style="margin-bottom:16px;border:2px solid var(--teal)"><h3>🔗 ربط الأجهزة <span class="badge b-ok">مجاني</span></h3>
+    <p style="color:var(--muted);line-height:1.9;margin-bottom:12px">اربط الكمبيوتر والموبايلات اللي في محلك ببعض: نفس الأصناف والمخزون على كل الأجهزة، وتتابع مبيعات كل جهاز وكل كاشير من موبايلك. كل جهاز بيفضل شغال من غير نت، وأول ما النت يرجع بيزامن لوحده.</p>
+    <div class="row"><button class="btn g" id="syNew">${I("plus")} أول جهاز؟ اعمل ربط جديد</button><button class="btn o" id="syJoin">عندي كود — اربط الجهاز ده</button></div></div>`;
+  return `<div class="card" style="margin-bottom:16px;border:2px solid var(--teal)"><h3>🔗 ربط الأجهزة <span class="badge b-ok">شغال</span></h3>
+    <label class="f">كود المحل — اكتبه على أي جهاز تاني عشان يتربط</label>
+    <div class="row" style="margin-bottom:10px"><div class="inp" style="background:var(--soft);font-family:monospace;font-size:22px;font-weight:800;letter-spacing:3px;text-align:center;flex:1">${shopCode(SY.shopId)}</div><button class="btn o" id="syCopy">نسخ</button></div>
+    <a class="btn o sm" target="_blank" href="https://wa.me/?text=${encodeURIComponent("كود ربط دفترك: " + shopCode(SY.shopId) + "\nافتح دفترك ← الإعدادات ← ربط الأجهزة ← عندي كود")}">${I("wa")} ابعت الكود على واتساب</a>
+    <div style="margin-top:12px"><label class="f">اسم الجهاز ده</label><div class="row"><input class="inp" id="syName" value="${esc(SY.devName || "")}" style="flex:1"><button class="btn o" id="sySaveName">حفظ</button></div></div>
+    <div style="margin-top:12px"><label class="f">الأجهزة المربوطة</label><div id="syDevs" style="color:var(--muted)">بيحمّل...</div></div>
+    <button class="btn r sm" id="syLeave" style="margin-top:12px">فك ربط الجهاز ده</button></div>`;
+}
+function syncCardBind(el) {
+  const defName = /Android|iPhone|iPad/i.test(navigator.userAgent) ? "موبايل" : "كمبيوتر المحل";
+  const nameModal = (title, withCode) => new Promise(res => {
+    const m = modal({ title, body: `${withCode ? `<label class="f">كود المحل</label><input class="inp" id="sy_c" placeholder="XXXXX-XXXXX" style="font-family:monospace;font-size:20px;text-align:center;letter-spacing:2px;margin-bottom:12px" autocomplete="off">` : ""}
+      <label class="f">اسم الجهاز ده (عشان تعرف المبيعات جاية منين)</label><input class="inp" id="sy_n" value="${defName}">
+      ${withCode ? `<div class="banner y" style="margin-top:12px">⚠️ البيانات اللي على الجهاز ده هتتبدل ببيانات المحل المربوط (بنعمل نسخة احتياطية الأول).</div>` : ""}`,
+      foot: `<button class="btn g" id="sy_go">${withCode ? "اربط" : "ابدأ الربط"}</button><button class="btn o" data-x>رجوع</button>` });
+    $("[data-x]", m.querySelector(".modal-f")).onclick = () => { m.close(); res(null); };
+    $("#sy_go", m).onclick = () => { const n = $("#sy_n", m).value.trim() || defName, c = withCode ? $("#sy_c", m).value.trim() : ""; m.close(); res({ n, c }); };
+  });
+  const run = async (fn, okMsg) => { if (!navigator.onLine) return toast("محتاج نت عشان تعمل الربط أول مرة", "e"); toast("لحظة..."); try { await fn(); toast(okMsg, "s"); pSettings(el); topChips(); } catch (e) { console.warn(e); toast(e.message && /[؀-ۿ]/.test(e.message) ? e.message : "مقدرناش نوصل للسيرفر — جرّب تاني", "e"); } };
+  const nb = $("#syNew", el); if (nb) nb.onclick = async () => { const r = await nameModal("ربط جديد", false); if (r) run(() => syCreate(r.n), "الربط اشتغل ✓ — خد الكود واكتبه على باقي الأجهزة"); };
+  const jb = $("#syJoin", el); if (jb) jb.onclick = async () => { const r = await nameModal("ربط الجهاز ده بمحل", true); if (r) run(() => syJoin(r.c, r.n), "الجهاز اتربط ✓ — البيانات بتنزل دلوقتي"); };
+  const cp = $("#syCopy", el); if (cp) cp.onclick = () => { navigator.clipboard?.writeText(shopCode(SY.shopId)); toast("اتنسخ ✓"); };
+  const sn = $("#sySaveName", el); if (sn) sn.onclick = () => { SY.devName = $("#syName", el).value.trim(); sySave(); syHeartbeat(); toast("اتحفظ ✓", "s"); };
+  const lv = $("#syLeave", el); if (lv) lv.onclick = async () => { if (await ask("تفك ربط الجهاز ده؟ البيانات اللي عليه هتفضل، بس مش هيزامن مع باقي الأجهزة.", "فك الربط")) { await syLeave(); pSettings(el); } };
+  const dv = $("#syDevs", el);
+  if (dv && SY && navigator.onLine) fbInit().then(() => syBase().collection("devices").get()).then(q => {
+    const rows = q.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.seen?.toMillis?.() || 0) - (a.seen?.toMillis?.() || 0));
+    dv.innerHTML = rows.length ? `<table class="t">${rows.map(r => { const s = r.seen?.toDate?.(); const on = s && Date.now() - s < 11 * 60e3;
+      return `<tr><td>${r.plat === "mobile" ? "📱" : "💻"} <b>${esc(r.name || r.id)}</b>${r.id === myDev() ? ' <span class="badge b-gray">الجهاز ده</span>' : ""}</td><td>${on ? '<span class="badge b-ok">متصل</span>' : `<span style="font-size:12px">${s ? "آخر ظهور " + dshow(s) + " " + tshow(s) : "—"}</span>`}</td></tr>`; }).join("")}</table>` : "لسه مفيش";
+  }).catch(() => { dv.textContent = "مقدرناش نجيب الأجهزة دلوقتي"; });
+}
+function devSalesCard() {
+  if (!SY || isCashier()) return "";
+  const today = startOfDay(new Date()), ti = invRange(today, new Date(today.getTime() + 864e5)), g = {};
+  ti.forEach(i => { const k = i.devName || "جهاز"; g[k] = g[k] || { n: 0, t: 0, users: {} }; g[k].n++; g[k].t += num(i.total); const u = i.user || "—"; g[k].users[u] = (g[k].users[u] || 0) + num(i.total); });
+  const rows = Object.entries(g).sort((a, b) => b[1].t - a[1].t);
+  return `<div class="card" style="margin-top:16px"><h3>🔗 مبيعات الأجهزة النهارده</h3>${rows.length ? `<table class="t"><tr><th>الجهاز</th><th>فواتير</th><th>المبيعات</th><th>الكاشير</th></tr>${rows.map(([k, v]) => `<tr><td><b>${esc(k)}</b></td><td>${v.n}</td><td class="money"><b>${fmt(v.t)}</b></td><td style="font-size:12.5px">${Object.entries(v.users).map(([u, t]) => `${esc(u)}: ${fmt(t)}`).join("، ")}</td></tr>`).join("")}</table>` : `<div class="empty" style="padding:20px">لسه مفيش مبيعات النهارده على أي جهاز</div>`}</div>`;
+}
+
 /* ---------- install as app (PWA) ---------- */
 let installEvt = null;
 const isStandalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
@@ -1881,6 +2078,8 @@ async function boot() {
   if (S.settings.cashierPin && !S.users.length) { S.users.push({ id: uid(), name: "كاشير", role: "cashier", pin: S.settings.cashierPin }); S.settings.cashierPin = ""; }
   if (!S.meta.deviceId) S.meta.deviceId = "DF-" + Array.from({ length: 8 }, () => ALPH[Math.floor(Math.random() * 32)]).join("");
   if (!S.meta.firstRun) S.meta.firstRun = new Date().toISOString();
+  try { SY = (await DB.get("sync")) || null; } catch { SY = null; }
+  if (SY) syEnsureIds();
   save();
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch { }
   try { backupDir = (await DB.get("backupDir")) || null; if (backupDir) { backupPerm = await backupDir.queryPermission({ mode: "readwrite" }); if (backupPerm === "granted") autoBackup(true); } } catch { backupDir = null; }
@@ -1889,6 +2088,9 @@ async function boot() {
   localStorage.removeItem("df_boot_pending");
   go(isCashier() ? "pos" : "home");
   setTimeout(installBar, 2500);
+  if (SY) syStart();
+  addEventListener("online", () => { if (SY) syStart(); });
+  addEventListener("offline", () => { if (SY) syChip("off"); });
   if (!S.meta.onboarded) onboarding();
   else if (!S.settings.shopType && !isCashier()) shopTypeModal(true);
   checkUpdate(); setInterval(checkUpdate, 6 * 3600e3);
