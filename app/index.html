@@ -1763,6 +1763,9 @@ const SHOPS = {
     ["", "شامبو 400 مل", "عناية", "زجاجة", 85, 120, 25, 6], ["", "مزيل عرق", "عناية", "قطعة", 60, 95, 3, 6], ["", "بودرة وش", "مكياج", "علبة", 110, 180, 15, 4]]],
   spices: ["🌶️", "عطارة وبن ومكسرات", [["", "بن محوج", "بن", "كيلو", 420, 560, 10, 2], ["", "كمون", "توابل", "كيلو", 180, 260, 8, 2], ["", "فول سوداني محمص", "مكسرات", "كيلو", 90, 130, 15, 3],
     ["", "لوز", "مكسرات", "كيلو", 520, 700, 5, 2], ["", "شاي كشري", "مشروبات", "كيلو", 200, 280, 12, 3], ["", "فلفل أسود", "توابل", "كيلو", 300, 420, 1, 2]]],
+  decor: ["🪚", "تجهيز محلات وديكور", [["", "سيلات خشب 120 سم", "سيلات وأرفف", "قطعة", 320, 450, 25, 5], ["", "رف حائط معدن", "سيلات وأرفف", "قطعة", 180, 260, 30, 6], ["", "لوح MDF 18 مم", "خشب", "لوح", 950, 1200, 20, 4],
+    ["", "سقف معلق جبس بورد", "أسقف معلقة", "متر", 210, 290, 150, 30], ["", "بلاط فوم 50×50", "بلاط فوم", "قطعة", 18, 30, 400, 60], ["", "قطاع ألومنيوم سقف", "أسقف معلقة", "عود", 65, 95, 120, 20],
+    ["", "كشاف سبوت ليد", "إكسسوارات محلات", "قطعة", 75, 120, 60, 12], ["", "شماعة عرض ملابس", "إكسسوارات محلات", "قطعة", 140, 220, 40, 8], ["", "مانيكان عرض", "إكسسوارات محلات", "قطعة", 900, 1350, 6, 2], ["", "ورق حائط", "ديكور", "رول", 160, 240, 4, 8]]],
   other: ["🏪", "محل تاني", []],
 };
 function onboarding() {
@@ -1846,6 +1849,7 @@ function fbInit() {
     const b = "https://www.gstatic.com/firebasejs/10.12.2/";
     if (!window.firebase || !firebase.firestore) { await loadScript(b + "firebase-app-compat.js"); await loadScript(b + "firebase-auth-compat.js"); await loadScript(b + "firebase-firestore-compat.js"); }
     const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(FB);
+    if (!/^https?:/.test(location.protocol)) { try { await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.NONE); } catch { } }
     if (!firebase.auth().currentUser) await firebase.auth().signInAnonymously();
     fdb = firebase.firestore(app); return fdb;
   })().catch(e => { fbReady = null; throw e; });
