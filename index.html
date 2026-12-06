@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>دفترك — برنامج كاشير وإدارة محلات بيشتغل من غير نت</title>
-<meta name="description" content="دفترك: برنامج كاشير وفواتير وباركود ومخزون وآجل وتقارير لمحلك. بيشتغل على اللابتوب من غير نت، تدفع مرة واحدة. جرّبه مجانًا 5 أيام.">
+<meta name="description" content="دفترك: برنامج كاشير وفواتير وباركود ومخزون وآجل وتقارير لمحلك. بيشتغل على الكمبيوتر والموبايل من غير نت، تدفع مرة واحدة. جرّبه مجانًا 5 أيام.">
 <meta property="og:title" content="دفترك — محلك كله في برنامج واحد">
 <meta property="og:description" content="كاشير وفواتير وباركود ومخزون وآجل وتقارير. من غير نت ومن غير اشتراك شهري. جرّبه مجانًا.">
 <meta property="og:image" content="https://daftarak-eg.github.io/img/og-image.jpg">
@@ -133,6 +133,10 @@ input[type=range]{width:100%;accent-color:var(--y);height:6px}
 /* steps */
 .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;counter-reset:s}
 .step{text-align:center;padding:10px}
+.vids{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:34px;max-width:960px;margin-inline:auto}
+.vids figure{margin:0;text-align:center}.vids video{width:100%;aspect-ratio:9/16;border-radius:18px;background:#0F2744;box-shadow:0 14px 40px rgba(15,39,68,.25)}
+.vids figcaption{margin-top:10px;font-weight:800;color:var(--navy)}
+@media (max-width:760px){.vids{grid-template-columns:1fr;max-width:360px}}
 .step .n{width:60px;height:60px;border-radius:50%;background:var(--navy);color:var(--y);display:grid;place-items:center;font-size:26px;font-weight:900;margin:0 auto 14px;box-shadow:0 0 0 8px var(--bg)}
 .step h4{margin:0 0 6px;font-size:18px}.step p{margin:0;color:var(--muted);font-size:15px}
 
@@ -183,6 +187,8 @@ footer a{color:#CBD5E1;text-decoration:none;margin-inline-start:16px}
 .fab{position:fixed;bottom:22px;left:22px;z-index:60;width:62px;height:62px;border-radius:50%;background:var(--wa);display:grid;place-items:center;box-shadow:0 12px 30px -8px rgba(37,211,102,.8);animation:pulse 2.4s infinite}
 .fab svg{width:32px;height:32px;fill:#fff}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(37,211,102,.55)}70%{box-shadow:0 0 0 18px rgba(37,211,102,0)}100%{box-shadow:0 0 0 0 rgba(37,211,102,0)}}
+.desk-m{margin-top:12px;font-size:14px;color:#CBD5E1}.desk-m a{color:var(--y2);font-weight:800}
+@media (max-width:860px){.desk-m{display:none}}
 .mob-note{display:none;margin-top:12px;font-size:14px;color:var(--y2)}
 .mwa{display:none;margin-top:16px;background:#25D366;color:#fff;text-decoration:none;border-radius:16px;padding:16px 18px;text-align:center;box-shadow:0 8px 24px rgba(37,211,102,.35);animation:mwap 2s infinite}
 .mwa b{display:block;font-size:20px}.mwa span{display:block;font-size:14px;opacity:.95;margin-top:4px}
@@ -264,6 +270,7 @@ footer .soc svg{width:18px;height:18px;fill:#fff}
 .msheet video{width:100%;border-radius:14px;background:#0F2744;margin-bottom:14px;max-height:46vh}
 .msheet .btn{width:100%;justify-content:center;margin-top:10px;font-size:17px}
 .msheet .row{display:flex;gap:10px}.msheet .row .btn{flex:1;font-size:15px;padding:13px 10px;background:#F1F5F9;color:var(--navy);box-shadow:none}
+.msheet .steps-m{background:#F1F5F9;border-radius:14px;padding:12px 14px;margin-top:12px;font-size:14px;line-height:2;color:var(--navy)}
 .msheet .ok{display:none;text-align:center;color:var(--green);font-weight:800;margin-top:8px}
 </style>
 <!-- Meta Pixel: عدد زوار الموقع ودوسات التحميل وواتساب -->
@@ -333,16 +340,18 @@ fbq('init','29356797833941028');fbq('track','PageView');
 <header class="hero">
   <div class="wrap">
     <div>
-      <span class="pill"><svg class="i" style="width:16px;height:16px"><use href="#wifi"/></svg> بيشتغل من غير نت خالص</span>
+      <span class="pill"><svg class="i" style="width:16px;height:16px"><use href="#wifi"/></svg> بيشتغل من غير نت • كمبيوتر وموبايل 📱</span>
       <h1>ودّع الكشكول..<br>محلك كله في <mark>دفترك</mark></h1>
-      <p class="lead">كاشير وفواتير وباركود ومخزون وحسابات الآجل وتقارير الربح — في برنامج واحد على اللابتوب. تدفع مرة واحدة، ومن غير اشتراك شهري.</p>
+      <p class="lead">كاشير وفواتير وباركود ومخزون وحسابات الآجل وتقارير الربح — في برنامج واحد على اللابتوب أو الموبايل. تدفع مرة واحدة، ومن غير اشتراك شهري.</p>
       <div class="ctas">
         <a class="btn btn-y dl" href="#"><svg class="i"><use href="#dl"/></svg> حمّل وجرّب 5 أيام مجانًا</a>
         <a class="btn btn-ghost" href="https://wa.me/201557854717?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B9%D8%B1%D9%81%20%D8%A3%D9%83%D8%AA%D8%B1%20%D8%B9%D9%86%20%D8%AF%D9%81%D8%AA%D8%B1%D9%83" target="_blank"><svg viewBox="0 0 32 32" style="fill:#25D366"><use href="#wa"/></svg> كلمنا واتساب</a>
       </div>
       <a class="mwa" href="https://wa.me/201557854717?text=%D8%AC%D8%B1%D8%A8" target="_blank"><b>🎁 ابعت كلمة "جرب" على واتساب</b><span>وهنبعتلك اللينك وفيديو الشرح + 5 أيام تجربة ببلاش</span></a>
-      <div class="mob-note">البرنامج للكمبيوتر أو اللابتوب — دوس "حمّل" وشوف فيديو الشرح وخد اللينك.</div>
+      <div class="desk-m">📱 متاح كمان على الموبايل: افتح <a href="app/">daftarak-eg.github.io/app</a> من موبايلك</div>
+      <div class="mob-note">📱 دفترك بقى متاح على الموبايل كمان — دوس "حمّل" وثبّته على موبايلك في ثواني.</div>
       <div class="ticks">
+        <span><svg class="i"><use href="#check"/></svg> كمبيوتر وموبايل</span>
         <span><svg class="i"><use href="#check"/></svg> من غير تسطيب</span>
         <span><svg class="i"><use href="#check"/></svg> بياناتك على جهازك</span>
         <span><svg class="i"><use href="#check"/></svg> دعم بالعربي على واتساب</span>
@@ -360,7 +369,7 @@ fbq('init','29356797833941028');fbq('track','PageView');
 <div class="types">
   <div class="wrap">
     <h3>معمول لكل أنواع المحلات في مصر</h3>
-    <div class="chips"><span>سوبر ماركت وبقالة</span><span>موبايلات وإكسسوارات</span><span>ملابس وأحذية</span><span>صيدلية ومستحضرات</span><span>أدوات منزلية</span><span>مكتبة وأدوات مدرسية</span><span>عطارة</span><span>قطع غيار</span><span>كافيه وعصاير</span></div>
+    <div class="chips"><span>سوبر ماركت وبقالة</span><span>موبايلات وإكسسوارات</span><span>ملابس وأحذية</span><span>صيدلية ومستحضرات</span><span>أدوات منزلية</span><span>مكتبة وأدوات مدرسية</span><span>عطارة</span><span>قطع غيار</span><span>كافيه وعصاير</span><span>تجهيز محلات وديكور</span><span>كهربا وسباكة</span></div>
   </div>
 </div>
 
@@ -445,10 +454,15 @@ fbq('init','29356797833941028');fbq('track','PageView');
   <div class="wrap">
     <div class="sh reveal"><span class="k">إزاي تبدأ</span><h2>4 خطوات وتشتغل</h2></div>
     <div class="steps">
-      <div class="step reveal"><div class="n">1</div><h4>حمّل البرنامج</h4><p>ملف واحد، تفتحه على كروم أو إيدج. مفيش تسطيب.</p></div>
+      <div class="step reveal"><div class="n">1</div><h4>حمّل البرنامج</h4><p>على الكمبيوتر: ملف واحد يفتح على كروم أو إيدج. وعلى الموبايل: تطبيق بيتثبت في ثواني.</p></div>
       <div class="step reveal"><div class="n">2</div><h4>جرّب مجانًا</h4><p>5 أيام أو 25 فاتورة بكل المميزات الأساسية.</p></div>
       <div class="step reveal"><div class="n">3</div><h4>ابعت رقم الجهاز</h4><p>على واتساب، وادفع إنستاباي أو فودافون كاش.</p></div>
       <div class="step reveal"><div class="n">4</div><h4>استلم كود التفعيل</h4><p>تكتبه في البرنامج وبياناتك كلها بتفضل زي ما هي.</p></div>
+    </div>
+    <div class="vids reveal">
+      <figure><video src="img/install-pc.mp4" poster="img/install-pc.jpg" controls playsinline preload="none"></video><figcaption>💻 التشغيل على الكمبيوتر</figcaption></figure>
+      <figure><video src="img/install-mobile.mp4" poster="img/install-mobile.jpg" controls playsinline preload="none"></video><figcaption>📱 التنزيل على الموبايل</figcaption></figure>
+      <figure><video src="img/install-sync.mp4" poster="img/install-sync.jpg" controls playsinline preload="none"></video><figcaption>🔗 ربط الأجهزة والفروع</figcaption></figure>
     </div>
   </div>
 </section>
@@ -505,7 +519,8 @@ fbq('init','29356797833941028');fbq('track','PageView');
     <div class="sh reveal"><span class="k">أسئلة</span><h2>أسئلة بتتسأل كتير</h2></div>
     <div class="faq">
       <details open><summary>محتاج نت عشان البرنامج يشتغل؟</summary><p>لأ. دفترك بيشتغل على اللابتوب أو الكمبيوتر من غير نت خالص. النت بيلزم بس لو عايز تنزّل تحديث.</p></details>
-      <details><summary>البرنامج بيشتغل على الموبايل؟</summary><p>البرنامج نفسه للكمبيوتر واللابتوب (ويندوز أو ماك) على كروم أو إيدج. متابعة المحل من الموبايل جاية في «دفترك لايف».</p></details>
+      <details><summary>عندي أكتر من جهاز أو فرع.. أقدر أربطهم؟</summary><p>أيوه ومجانًا 🔗 من الإعدادات ← ربط الأجهزة تاخد كود المحل وتكتبه على أي كمبيوتر أو موبايل تاني. الأصناف والمخزون بيبقوا واحد على كل الأجهزة والفروع، وتتابع مبيعات كل جهاز وكل كاشير. وكل جهاز بيفضل شغال من غير نت وبيزامن أول ما النت يرجع.</p></details>
+      <details><summary>البرنامج بيشتغل على الموبايل؟</summary><p>أيوه 📱 دفترك متاح على الموبايل (أندرويد وآيفون) بنفس المميزات: كاشير وفواتير وباركود بالكاميرا ومخزون وآجل ومستخدمين. على أندرويد حمّل التطبيق من زرار «حمّل» في الموقع، وعلى الآيفون افتح <a href="app/">daftarak-eg.github.io/app</a> وضيفه للشاشة الرئيسية — وبيشتغل من غير نت. وعلى الكمبيوتر واللابتوب (ويندوز أو ماك) على كروم أو إيدج. كل جهاز ليه تجربته وكود تفعيله.</p></details>
       <details><summary>بياناتي بتتحفظ فين؟</summary><p>على جهازك انت. وفيه نسخ احتياطي تقدر تحفظه في فولدر أو فلاشة. البرنامج ممكن يبعت إحصائيات مجهولة (زي عدد الفواتير) عشان نحسّنه، وتقدر تقفلها من الإعدادات. التفاصيل في <a href="terms.html">الشروط والخصوصية</a>.</p></details>
       <details><summary>لو التجربة خلصت، بياناتي هتضيع؟</summary><p>لأ. كل الأصناف والفواتير بتفضل زي ما هي، وأول ما تفعّل تكمّل من مكانك.</p></details>
       <details><summary>أدفع إزاي؟</summary><p>إنستاباي أو فودافون كاش. ابعتلنا على واتساب وهنبعتلك التفاصيل، وبعد ما تبعت سكرين التحويل ورقم الجهاز بيوصلك كود التفعيل.</p></details>
@@ -536,12 +551,16 @@ fbq('init','29356797833941028');fbq('track','PageView');
 
 <div class="msheet" id="msheet" role="dialog" aria-modal="true" aria-labelledby="msh-t"><div class="box">
   <button class="x" type="button" aria-label="إغلاق" data-close>✕</button>
-  <h3 id="msh-t">دفترك بيشتغل على الكمبيوتر أو اللاب 💻</h3>
-  <p>شوف هو بيعمل إيه في دقيقتين، وبعدين خد اللينك وافتحه على جهاز المحل.</p>
-  <video src="img/explainer.mp4" poster="img/explainer.jpg" controls playsinline preload="none"></video>
-  <a class="btn btn-wa" id="msh-wa" target="_blank"><svg viewBox="0 0 32 32" style="fill:#fff;width:24px;height:24px"><use href="#wa"/></svg> ابعتلي اللينك وساعدني أبدأ</a>
+  <h3 id="msh-t">دفترك على موبايلك 📱</h3>
+  <p>افتح نسخة الموبايل وجرّبها 5 أيام ببلاش — بتشتغل من غير نت.</p>
+  <a class="btn btn-y" id="msh-app" href="Daftarak.apk" download style="font-size:19px;padding:16px">📲 حمّل تطبيق دفترك</a>
+  <div class="steps-m" id="msh-steps"><b>بعد التحميل:</b> افتح الملف ← دوس <b>«تثبيت»</b><br><span style="font-size:13px;color:#64748B">لو ظهرت رسالة «مصدر غير معروف» دوس «الإعدادات» ← «السماح من هذا المصدر» وارجع كمّل التثبيت.</span><br><a href="app/" style="font-size:13px">أو افتح نسخة الويب من غير تحميل</a></div>
+  <p style="margin-top:14px">شوف خطوات التنزيل في أقل من دقيقة 👇</p>
+  <video src="img/install-mobile.mp4" poster="img/install-mobile.jpg" controls playsinline preload="none"></video>
+  <a class="btn btn-wa" id="msh-wa" target="_blank"><svg viewBox="0 0 32 32" style="fill:#fff;width:24px;height:24px"><use href="#wa"/></svg> محتاج مساعدة؟ كلمنا واتساب</a>
+  <p style="margin-top:12px">وهتشتغل كمان على كمبيوتر المحل؟ ابعت اللينك لنفسك واربطهم ببعض مجانًا 🔗</p>
   <div class="row"><button class="btn" type="button" id="msh-share">📤 ابعت اللينك لنفسك</button><button class="btn" type="button" id="msh-copy">📋 انسخ اللينك</button></div>
-  <div class="ok" id="msh-ok">✅ اتنسخ! افتحه على الكمبيوتر</div>
+  <div class="ok" id="msh-ok">✅ اتنسخ!</div>
 </div></div>
 <a class="fab" href="https://wa.me/201557854717?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D8%B9%D9%86%D8%AF%D9%8A%20%D8%B3%D8%A4%D8%A7%D9%84%20%D8%B9%D9%86%20%D8%AF%D9%81%D8%AA%D8%B1%D9%83" target="_blank" aria-label="واتساب"><svg viewBox="0 0 32 32"><use href="#wa"/></svg></a>
 
@@ -558,9 +577,12 @@ document.querySelectorAll(".dl").forEach(a=>{
   if(mobile){a.href="#";a.addEventListener("click",e=>{e.preventDefault();sh.classList.add("on");px("MobileSheetOpen");});}
   else a.href=DL;
 });
-document.getElementById("msh-wa").href=wa("أهلاً، عايز لينك دفترك للكمبيوتر 💻");
+document.getElementById("msh-wa").href=wa("أهلاً، عايز أجرب دفترك 📱💻");
 sh.addEventListener("click",e=>{if(e.target===sh||e.target.closest("[data-close]")){sh.classList.remove("on");const v=sh.querySelector("video");v&&v.pause();}});
-sh.querySelector("video").addEventListener("play",()=>px("ExplainerPlay"),{once:true});
+const IOS=/iPhone|iPad|iPod/i.test(navigator.userAgent),mApp=document.getElementById("msh-app");
+if(IOS){mApp.href="app/";mApp.removeAttribute("download");mApp.textContent="📲 افتح نسخة الموبايل";document.getElementById("msh-steps").innerHTML="<b>عشان تبقى أيقونة على الشاشة:</b><br>من سفاري دوس ⬆️ ← <b>إضافة إلى الشاشة الرئيسية</b> ← <b>إضافة</b>";}
+mApp.addEventListener("click",()=>px(IOS?"MobileAppOpen":"ApkDownload"));
+sh.querySelector("video").addEventListener("play",()=>px("InstallVideoPlay"),{once:true});
 const okMsg=()=>{const o=document.getElementById("msh-ok");o.style.display="block";setTimeout(()=>o.style.display="none",3000);};
 const copyLink=()=>{px("CopyLink");(navigator.clipboard?navigator.clipboard.writeText(SITE):Promise.reject()).then(okMsg).catch(()=>{prompt("انسخ اللينك:",SITE)});};
 document.getElementById("msh-copy").onclick=copyLink;
@@ -599,7 +621,8 @@ const F=[
  ["box","المخزن والتحويلات","بضاعة المخزن والمحل كل واحدة لوحدها","wh-page","المخزن: كمية كل صنف في المحل وفي المخزن، وتحويل بضغطة."],
  ["chart","التقارير","الربح وأكتر الأصناف مبيعًا وتصدير Excel","p-reports","التقارير: مبيعات وربح أي فترة، ومتوسط الفاتورة، وأكتر الأصناف مبيعًا."],
  ["tag","ملصقات الباركود","اطبع باركود وسعر لكل صنف","10-labels-print","طباعة ملصقات: اسم الصنف والباركود والسعر، جاهزة تتلزق."],
- ["lock","تقفيل الوردية","العجز والزيادة في الدرج بالجنيه","shift-close","تقفيل الوردية: رصيد أول الوردية، المفروض في الدرج، والعجز أو الزيادة."]
+ ["lock","تقفيل الوردية","العجز والزيادة في الدرج بالجنيه","shift-close","تقفيل الوردية: رصيد أول الوردية، المفروض في الدرج، والعجز أو الزيادة."],
+ ["box","ربط الأجهزة والفروع 🆕","كمبيوتر وموبايلات وفروع.. مخزون واحد — مجانًا","sync-devices","اربط كل أجهزة محلك وفروعك بكود واحد: نفس الأصناف والمخزون في كل مكان، وتابع مبيعات كل جهاز وكل كاشير من موبايلك. وكل جهاز بيفضل شغال من غير نت."]
 ];
 const tl=document.getElementById("tablist"),si=document.getElementById("shotimg"),sc=document.getElementById("shotcap");
 tl.innerHTML=F.map((f,i)=>`<button class="tab" data-i="${i}"><span class="ic"><svg class="i"><use href="#${f[0]}"/></svg></span><span><b>${f[1]}</b><small>${f[2]}</small></span></button>`).join("");
