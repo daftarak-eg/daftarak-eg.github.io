@@ -250,6 +250,17 @@ footer .soc svg{width:18px;height:18px;fill:#fff}
   .tab{min-width:220px}
 }
 @media (max-width:560px){.days{flex-direction:column;gap:12px}.days p{text-align:center}.btn.big{font-size:18px;padding:16px 22px}nav .btn span{display:none}.steps{grid-template-columns:1fr}.hero p.lead{font-size:18px}.fbox,.cbox{padding:24px}}
+.msheet{position:fixed;inset:0;z-index:100;display:none;align-items:flex-end;justify-content:center;background:rgba(15,39,68,.6);backdrop-filter:blur(3px)}
+.msheet.on{display:flex}
+.msheet .box{background:#fff;width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:22px 20px 26px;max-height:92vh;overflow:auto;animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.msheet .x{float:left;border:0;background:#F1F5F9;width:38px;height:38px;border-radius:50%;font-size:20px;cursor:pointer;font-family:inherit}
+.msheet h3{margin:4px 0 6px;font-size:22px;color:var(--navy);line-height:1.4}
+.msheet p{margin:0 0 14px;color:var(--muted);font-size:15px}
+.msheet video{width:100%;border-radius:14px;background:#0F2744;margin-bottom:14px;max-height:46vh}
+.msheet .btn{width:100%;justify-content:center;margin-top:10px;font-size:17px}
+.msheet .row{display:flex;gap:10px}.msheet .row .btn{flex:1;font-size:15px;padding:13px 10px;background:#F1F5F9;color:var(--navy);box-shadow:none}
+.msheet .ok{display:none;text-align:center;color:var(--green);font-weight:800;margin-top:8px}
 </style>
 <!-- Meta Pixel: عدد زوار الموقع ودوسات التحميل وواتساب -->
 <script>
@@ -325,7 +336,7 @@ fbq('init','29356797833941028');fbq('track','PageView');
         <a class="btn btn-y dl" href="#"><svg class="i"><use href="#dl"/></svg> حمّل وجرّب 5 أيام مجانًا</a>
         <a class="btn btn-ghost" href="https://wa.me/201557854717?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B9%D8%B1%D9%81%20%D8%A3%D9%83%D8%AA%D8%B1%20%D8%B9%D9%86%20%D8%AF%D9%81%D8%AA%D8%B1%D9%83" target="_blank"><svg viewBox="0 0 32 32" style="fill:#25D366"><use href="#wa"/></svg> كلمنا واتساب</a>
       </div>
-      <div class="mob-note">البرنامج للكمبيوتر أو اللابتوب. افتح الموقع من الكمبيوتر، أو ابعت لنفسك اللينك على واتساب.</div>
+      <div class="mob-note">البرنامج للكمبيوتر أو اللابتوب — دوس "حمّل" وشوف فيديو الشرح وخد اللينك.</div>
       <div class="ticks">
         <span><svg class="i"><use href="#check"/></svg> من غير تسطيب</span>
         <span><svg class="i"><use href="#check"/></svg> بياناتك على جهازك</span>
@@ -518,6 +529,15 @@ fbq('init','29356797833941028');fbq('track','PageView');
   </div>
 </footer>
 
+<div class="msheet" id="msheet" role="dialog" aria-modal="true" aria-labelledby="msh-t"><div class="box">
+  <button class="x" type="button" aria-label="إغلاق" data-close>✕</button>
+  <h3 id="msh-t">دفترك بيشتغل على الكمبيوتر أو اللاب 💻</h3>
+  <p>شوف هو بيعمل إيه في دقيقتين، وبعدين خد اللينك وافتحه على جهاز المحل.</p>
+  <video src="img/explainer.mp4" poster="img/explainer.jpg" controls playsinline preload="none"></video>
+  <a class="btn btn-wa" id="msh-wa" target="_blank"><svg viewBox="0 0 32 32" style="fill:#fff;width:24px;height:24px"><use href="#wa"/></svg> ابعتلي اللينك وساعدني أبدأ</a>
+  <div class="row"><button class="btn" type="button" id="msh-share">📤 ابعت اللينك لنفسك</button><button class="btn" type="button" id="msh-copy">📋 انسخ اللينك</button></div>
+  <div class="ok" id="msh-ok">✅ اتنسخ! افتحه على الكمبيوتر</div>
+</div></div>
 <a class="fab" href="https://wa.me/201557854717?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D8%B9%D9%86%D8%AF%D9%8A%20%D8%B3%D8%A4%D8%A7%D9%84%20%D8%B9%D9%86%20%D8%AF%D9%81%D8%AA%D8%B1%D9%83" target="_blank" aria-label="واتساب"><svg viewBox="0 0 32 32"><use href="#wa"/></svg></a>
 
 <script>
@@ -525,16 +545,28 @@ const WA="201557854717";
 const DL="https://github.com/minaisaac129-lgtm/daftarak/releases/latest/download/Daftarak.html";
 const wa=t=>"https://wa.me/"+WA+"?text="+encodeURIComponent(t);
 const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+const px=(ev,p)=>{try{window.fbq&&fbq("trackCustom",ev,p||{})}catch(e){}};
 
+const SITE="https://daftarak-eg.github.io/";
+const sh=document.getElementById("msheet");
 document.querySelectorAll(".dl").forEach(a=>{
-  if(mobile){a.href=wa("أهلاً، عايز لينك تحميل دفترك على الكمبيوتر");a.target="_blank";}
+  if(mobile){a.href="#";a.addEventListener("click",e=>{e.preventDefault();sh.classList.add("on");px("MobileSheetOpen");});}
   else a.href=DL;
 });
+document.getElementById("msh-wa").href=wa("أهلاً، عايز لينك دفترك للكمبيوتر 💻");
+sh.addEventListener("click",e=>{if(e.target===sh||e.target.closest("[data-close]")){sh.classList.remove("on");const v=sh.querySelector("video");v&&v.pause();}});
+sh.querySelector("video").addEventListener("play",()=>px("ExplainerPlay"),{once:true});
+const okMsg=()=>{const o=document.getElementById("msh-ok");o.style.display="block";setTimeout(()=>o.style.display="none",3000);};
+const copyLink=()=>{px("CopyLink");(navigator.clipboard?navigator.clipboard.writeText(SITE):Promise.reject()).then(okMsg).catch(()=>{prompt("انسخ اللينك:",SITE)});};
+document.getElementById("msh-copy").onclick=copyLink;
+document.getElementById("msh-share").onclick=()=>{px("ShareLink");
+  if(navigator.share)navigator.share({title:"دفترك",text:"برنامج دفترك — افتحه على الكمبيوتر وجرّبه 5 أيام ببلاش:",url:SITE}).catch(()=>{});
+  else location.href="https://wa.me/?text="+encodeURIComponent("برنامج دفترك — افتحه على الكمبيوتر: "+SITE);};
 if(mobile)document.querySelector(".mob-note").style.display="block";
 /* تتبع الدوسات (Meta Pixel) */
-const px=(ev,p)=>{try{window.fbq&&fbq("trackCustom",ev,p||{})}catch(e){}};
+
 document.addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;
-  if(a.classList.contains("dl"))px(mobile?"DownloadRequestWhatsApp":"Download");
+  if(a.classList.contains("dl")){if(!mobile)px("Download");}
   else if(/wa\.me/.test(a.href)){px("WhatsAppClick");try{fbq("track","Contact")}catch(e){}}
   if(a.classList.contains("buy")){try{fbq("track","Lead",{content_name:a.dataset.plan||""})}catch(e){}}
 },true);
