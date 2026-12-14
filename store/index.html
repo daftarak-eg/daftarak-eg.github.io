@@ -147,7 +147,7 @@ function render() {
       <button class="share" id="share">شارك</button></div>
     <div class="chips">${ST.fee ? `<span class="chip">🛵 التوصيل ${fmt(ST.fee)}</span>` : `<span class="chip">🛵 توصيل</span>`}${ST.minOrder ? `<span class="chip">أقل طلب ${fmt(ST.minOrder)}</span>` : ""}${pays.map(p => `<span class="chip">${PAY[p][0]} ${PAY[p][1]}</span>`).join("")}</div>
     ${ST.open === false ? `<div class="msg y" style="margin-top:12px">المحل مش بيستقبل طلبات دلوقتي، تقدر تتفرج على الأصناف.</div>` : ""}</div></header>
-    <div class="wrap">${(ST.offers || []).length ? `<div class="offers">${ST.offers.map(o => `<div class="offer">🔥 ${esc(typeof o === "string" ? o : o.t)}</div>`).join("")}</div>` : ""}
+    <div class="wrap">${(ST.offers || []).length ? `<div class="offers">${ST.offers.map((o, i) => `<div class="offer" data-of="${i}" style="cursor:pointer">🔥 ${esc(typeof o === "string" ? o : o.t)}<div style="font-size:12px;font-weight:600;opacity:.75">دوس عشان تطلبه</div></div>`).join("")}</div><div id="ofm"></div>` : ""}
     <div class="bar"><input class="search" id="q" placeholder="🔎 دوّر على صنف" value="${esc(q)}" autocomplete="off">
       ${(CAT.cats || []).filter(Boolean).length > 1 ? `<div class="cats"><button class="cat${curCat < 0 ? " on" : ""}" data-c="-1">الكل</button>${CAT.cats.map((c, i) => c ? `<button class="cat${curCat === i ? " on" : ""}" data-c="${i}">${esc(c)}</button>` : "").join("")}</div>` : ""}</div>
     <div class="grid" id="grid"></div>
@@ -155,6 +155,13 @@ function render() {
     <div class="cart"><div class="in"><div><div style="font-weight:800" id="cn"></div><div style="color:var(--muted);font-size:13px" id="ct"></div></div><button class="go" id="go">كمّل الطلب</button></div></div>`);
   $("#q").oninput = e => { q = e.target.value.trim(); grid(); };
   $$("[data-c]").forEach(b => b.onclick = () => { curCat = +b.dataset.c; $$("[data-c]").forEach(x => x.classList.toggle("on", x === b)); grid(); });
+  $$("[data-of]").forEach(b => b.onclick = () => { const o = ST.offers[+b.dataset.of], t = String(typeof o === "string" ? o : (o && o.t) || "");
+    const x = CAT.items.slice().sort((a, c) => (c.op > c.p) - (a.op > a.p) || c.n.length - a.n.length).find(z => z.n && t.includes(z.n)), m = $("#ofm");
+    if (!x) { m.innerHTML = `<div class="msg y" style="margin-top:10px">العرض ده مش مربوط بصنف في المتجر، تقدر تسأل المحل عليه.</div>`; return; }
+    q = x.n; curCat = -1; $("#q").value = q; $$("[data-c]").forEach(z => z.classList.toggle("on", z.dataset.c === "-1"));
+    if (x.a && ST.open !== false && !cart[x.i]) bump(x.i, 1); else grid();
+    m.innerHTML = !x.a ? `<div class="msg y" style="margin-top:10px">${esc(x.n)} خلص دلوقتي.</div>` : ST.open === false ? "" : `<div class="msg g" style="margin-top:10px">✓ ${esc(x.n)} اتضاف للسلة بسعر العرض</div>`;
+    $("#grid").scrollIntoView({ behavior: "smooth", block: "start" }); });
   $("#share").onclick = share; $("#go").onclick = checkout; $("#track").onclick = e => { e.preventDefault(); track(); };
   grid();
 }
