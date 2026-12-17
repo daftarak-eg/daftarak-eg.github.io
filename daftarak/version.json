@@ -1,0 +1,28 @@
+{
+  "version": "1.10.9",
+  "notes": [
+    "🧾 تقدر تسجّل صنف جديد من جوه فاتورة الشراء",
+    "☁️ نسخة أمان أونلاين تلقائية لبياناتك على رقم الواتساب",
+    "🔑 تفعيل بكود من غير نت، وتحديثات من أكتر من مصدر"
+  ],
+  "download": "https://minaisaac129-lgtm.github.io/daftarak/#download",
+  "videos": {
+    "install_pc": "https://minaisaac129-lgtm.github.io/daftarak/14-install-pc.mp4",
+    "install_mobile": "https://minaisaac129-lgtm.github.io/daftarak/15-install-mobile.mp4",
+    "sync": "https://minaisaac129-lgtm.github.io/daftarak/16-sync.mp4",
+    "start": "https://minaisaac129-lgtm.github.io/daftarak/1-start.mp4",
+    "products": "https://minaisaac129-lgtm.github.io/daftarak/2-products.mp4",
+    "pos": "https://minaisaac129-lgtm.github.io/daftarak/3-pos.mp4",
+    "weight": "https://minaisaac129-lgtm.github.io/daftarak/4-weight.mp4",
+    "debts": "https://minaisaac129-lgtm.github.io/daftarak/5-debts.mp4",
+    "purchases": "https://minaisaac129-lgtm.github.io/daftarak/6-purchases.mp4",
+    "returns": "https://minaisaac129-lgtm.github.io/daftarak/7-returns.mp4",
+    "backup": "https://minaisaac129-lgtm.github.io/daftarak/8-backup.mp4",
+    "activate": "https://minaisaac129-lgtm.github.io/daftarak/9-activate.mp4",
+    "invoiceinfo": "https://minaisaac129-lgtm.github.io/daftarak/10-invoiceinfo.mp4",
+    "shifts": "https://minaisaac129-lgtm.github.io/daftarak/11-shifts.mp4",
+    "users": "https://minaisaac129-lgtm.github.io/daftarak/12-users.mp4",
+    "updates": "https://minaisaac129-lgtm.github.io/daftarak/13-updates.mp4"
+  },
+  "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.10.9.json"
+}
