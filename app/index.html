@@ -109,7 +109,7 @@ table.t{width:100%;border-collapse:collapse}
 .cats{display:flex;gap:8px;margin-bottom:12px;overflow:auto;padding-bottom:2px}
 .cats button{padding:7px 15px;border-radius:999px;background:#fff;border:1px solid var(--line);font-weight:700;white-space:nowrap;font-size:13px}
 .cats button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
-.pgrid{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:12px;align-content:start;padding:2px}
+.pgrid{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:12px;align-content:start;grid-auto-rows:max-content;padding:2px}
 .pcard{background:#fff;border-radius:13px;box-shadow:var(--sh);overflow:hidden;text-align:right;transition:.12s;border:2px solid transparent}
 .pcard:hover{border-color:var(--yellow);transform:translateY(-2px)}
 .pcard .im{height:92px;display:grid;place-items:center;font-size:34px;font-weight:800;color:#fff;background-size:cover;background-position:center}
@@ -596,7 +596,7 @@ html[dir=ltr] .npanel{left:auto;right:24px}
 ;
 "use strict";
 /* ================= دفترك — نظام كاشير وإدارة محل (أوفلاين) ================= */
-const VERSION = "1.10.11";
+const VERSION = "1.10.12";
 const UPDATE_URL = window.DF_UPDATE_URL || "https://minaisaac129-lgtm.github.io/daftarak/version.json";
 const PUBKEY = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5ZOpGfLdGNp3/tPdUFsn/8SdE9P3GfFFPgQcqMF90nksGyWA/m4i/rYRhT84+rrWJb1Xle1qLg2wHwOUyKw70g==";
 const FB = {"apiKey": "AIzaSyCVA2_ct3zF-LT8dhAKQhBrGkcTvmX4__U", "authDomain": "daftarak-b8a67.firebaseapp.com", "projectId": "daftarak-b8a67", "storageBucket": "daftarak-b8a67.firebasestorage.app", "messagingSenderId": "1048337347383", "appId": "1:1048337347383:web:4c8868df76f48037fe60b2"};
@@ -775,7 +775,7 @@ addEventListener("visibilitychange", () => { if (document.hidden && savePend) { 
 function save() {
   clearTimeout(saveTimer); savePend = true;
   saveTimer = setTimeout(async () => { savePend = false;
-    try { await DB.set("state", S); localStorage.setItem("df_meta", JSON.stringify(S.meta)); autoBackup(); syncSoon(); storeCatSoon(); }
+    try { trialCount(); await DB.set("state", S); localStorage.setItem("df_meta", JSON.stringify(S.meta)); autoBackup(); syncSoon(); storeCatSoon(); }
     catch (e) { toast("حصلت مشكلة في الحفظ: " + e.message, "e"); }
   }, 150);
 }
@@ -873,9 +873,12 @@ let roObs = null;
 function roWatch(p) { roObs && roObs.disconnect(); roObs = null; if (!pageRO(p)) return; const pg = $("#page");
   pg.insertAdjacentHTML("afterbegin", `<div class="banner b" style="margin-bottom:10px">👀<span>الصفحة دي عندك للعرض بس، من غير تعديل.</span></div>`);
   roLock(pg); roObs = new MutationObserver(() => roLock(pg)); roObs.observe(pg, { childList: true, subtree: true }); }
+/* عداد فواتير التجربة محفوظ في meta وما بيقلّش أبدًا: مسح كل البيانات أو حذف الفواتير ما بيصفّروش */
+function trialCount() { const n = S.invoices.length; if (!(S.meta.trialInv >= n)) S.meta.trialInv = n; return S.meta.trialInv; }
+const trialAdd = () => { trialCount(); S.meta.trialInv++; };
 function trialInfo() {
   const days = Math.floor((Date.now() - new Date(S.meta.firstRun).getTime()) / 864e5);
-  const inv = S.invoices.length;
+  const inv = trialCount();
   return { daysLeft: Math.max(0, TRIAL_DAYS - days), invLeft: Math.max(0, TRIAL_INVOICES - inv), expired: days >= TRIAL_DAYS || inv >= TRIAL_INVOICES };
 }
 /* الميزات المتقدمة (مخزون متقدم، موردين، مشتريات متقدمة، مصروفات، تقارير مالية، دفع مقسّم، مرتجع جزئي، سجل مراجعة) = بالاشتراك بس. مقفولة في النسخة المجانية. */
@@ -1446,7 +1449,7 @@ function checkout(print) {
   inv.items.forEach(x => { const p = prodById(x.pid); if (p) { p.stock = r2(p.stock - bq(x)); vAdj(p, x.v, -bq(x)); stockMove(p, -bq(x), 0, "بيع", "#" + inv.no); } });
   inv.items.forEach(x => { if (x.wop) (S.wops = S.wops || []).push({ ...x.wop, date: inv.date, by: currentUser.name, shiftId: "", drawer: false, invId: inv.id, invNo: inv.no }); });
   { const nt = $("#invNote"); if (nt && nt.value.trim()) { inv.note = nt.value.trim(); nt.value = ""; } }
-  S.invoices.push(inv); save(); statsSoon(15000); setTimeout(() => afterSale(inv), 300); if (S.invoices.length === 1) setTimeout(() => pushAsk(), 4000);
+  trialAdd(); S.invoices.push(inv); save(); statsSoon(15000); setTimeout(() => afterSale(inv), 300); if (S.invoices.length === 1) setTimeout(() => pushAsk(), 4000);
   cart = []; cartDisc = 0; splitRows = [];
   toast(`تم حفظ الفاتورة #${inv.no} ✓`, "s");
   if (print) printReceipt(inv);
@@ -3672,7 +3675,7 @@ function soMakeInvoice(o) {
   const inv = { no: S.nextInvoice++, date: new Date().toISOString(), items, sub, discount: dsc, total: tot, method: cr ? "آجل" : (o.pay === "cr" ? "كاش" : SOPAY[o.pay] || "كاش"), customer: cr ? cc.name : o.cust, cid: cr ? cc.id : "", phone: o.phone.replace(/\D/g, ""), paid: cr ? 0 : tot, status: "paid",
     user: currentUser.name, userId: currentUser.id, shiftId: ensureShift().id, id: uid(), dev: S.meta.deviceId, devName: SY ? SY.devName : "", src: "store", sno: o.no };
   inv.items.forEach(x => { const p = x.pid && prodById(x.pid); if (p) { p.stock = r2(p.stock - bq(x)); stockMove(p, -bq(x), 0, "طلب أونلاين", "#" + inv.no); } });
-  S.invoices.push(inv); statsSoon(15000);
+  trialAdd(); S.invoices.push(inv); statsSoon(15000);
   return inv;
 }
 function soSet(o, st, msg) {
@@ -4045,7 +4048,7 @@ function jobPay(x) {
     const inv = { no: S.nextInvoice++, date: new Date().toISOString(), items, sub: tot, discount: 0, total: tot, method, customer: x.cust, cid: c ? c.id : "", phone: x.phone.replace(/\D/g, ""), paid: method === "كاش" ? tot : paid, status: "paid",
       user: currentUser.name, userId: currentUser.id, shiftId: ensureShift().id, id: uid(), dev: S.meta.deviceId, devName: SY ? SY.devName : "", src: "mnt", mno: x.no,
       note: `${MT[x.mt][1]}${x.ovt ? " (" + x.ovt + ")" : ""} #${x.no} — ${x.veh}${x.plate ? " " + x.plate : ""}` };
-    S.invoices.push(inv); statsSoon(15000);
+    trialAdd(); S.invoices.push(inv); statsSoon(15000);
     const r = S.repairs.find(z => z.id === x.id); Object.assign(r, { st: "out", outAt: inv.date, invId: inv.id, invNo: inv.no, method, cid: inv.cid, hist: [...(r.hist || []), { at: inv.date, st: "out", by: currentUser.name }] });
     audit("تسليم صيانة", `#${x.no} — فاتورة #${inv.no} — ${fmt(tot)} ${method}`);
     save(); m.close(); go("repairs"); toast(`اتسلمت ✓ فاتورة #${inv.no}`, "s");
@@ -5066,7 +5069,7 @@ function pSettings(el) {
   $("#wipe").onclick = async () => {
     if (SY) return toast("الجهاز ده مربوط بأجهزة تانية — فك الربط الأول قبل ما تمسح", "e");
     if (!await ask("ده هيمسح كل الأصناف والفواتير والمشتريات والديون نهائيًا. اعمل نسخة أمان الأول! متأكد؟", "أيوه امسح كل حاجة")) return;
-    const meta = S.meta; S = blank(); S.meta = meta; S.meta.onboarded = true; save(); toast("اتمسح كل حاجة"); go("home");
+    trialCount(); const meta = S.meta; S = blank(); S.meta = meta; S.meta.onboarded = true; save(); toast("اتمسح كل حاجة"); go("home");
   };
   $("[data-act]", el).onclick = activationModal;
   syncCardBind(el);
