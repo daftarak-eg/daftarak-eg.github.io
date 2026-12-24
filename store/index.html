@@ -2,12 +2,14 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<!-- CSP: لو اتغيّر أي حرف في السكريبت الداخلي (اللي من غير src)، لازم قيمة sha256 هنا تتحسب تاني (SHA-256 بـ base64 لمحتوى السكريبت)، وإلا الصفحة مش هتشتغل -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NbCMgmUA+tpuXW6kZEbRF+rz7B1aNjPX7YdkQiHVIVY=' 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; base-uri 'none'; object-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0F2744">
 <title>المتجر</title>
 <meta name="description" content="اطلب من المحل أونلاين، والطلب يوصل للمحل على طول.">
 <link rel="icon" href="../img/logo.svg">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/cairo@5/index.css">
+<link rel="stylesheet" href="vendor/cairo/index.css">
 <style>
 :root{--navy:#0F2744;--yellow:#FACC15;--teal:#0F9D8A;--red:#DC2626;--muted:#64748B;--line:#E2E8F0;--soft:#F1F5F9;--bg:#F8FAFC}
 *{box-sizing:border-box}html,body{margin:0}
@@ -69,7 +71,7 @@ label.f{display:block;font-weight:700;font-size:14px;margin:12px 0 4px}
 <body>
 <div id="app"><div class="center">⏳ بنفتح المتجر...</div></div>
 <div class="sheet" id="sheet"><div class="sh" id="sh"></div></div>
-<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script>
 "use strict";
 const FB = { apiKey: "AIzaSyCVA2_ct3zF-LT8dhAKQhBrGkcTvmX4__U", projectId: "daftarak-b8a67" };
@@ -133,7 +135,7 @@ async function loadImgs() {
   if (Object.keys(IMG).length && $("#grid")) grid();
 }
 const hue = t => [...String(t)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
-const pic = x => IMG[x.i] ? `<img class="im" src="${IMG[x.i]}" alt="">` : `<div class="im" style="background:hsl(${hue(x.n)} 45% 62%)">${x.e ? x.e : esc([...x.n][0] || "")}</div>`;
+const pic = x => IMG[x.i] ? `<img class="im" src="${IMG[x.i]}" alt="">` : `<div class="im" style="background:hsl(${hue(x.n)} 45% 62%)">${x.e ? esc(x.e) : esc([...x.n][0] || "")}</div>`;
 const item = id => CAT.items.find(x => x.i === id);
 const step = u => /كيلو|كجم|كغ/.test(u || "") ? 0.25 : 1;
 const lines = () => Object.entries(cart).map(([id, n]) => ({ it: item(id), n })).filter(l => l.it && l.it.a && l.n > 0);
@@ -236,7 +238,7 @@ async function send() {
     const fresh = DEMO ? DEMO_CAT : await getDoc("storeCat/" + sid);
     if (fresh && Array.isArray(fresh.items)) CAT = fresh;
     const gone = [], moved = [];
-    Object.keys(cart).forEach(id => { const x = item(id); if (!x || !x.a) { gone.push(x ? x.n : "صنف"); delete cart[id]; } else if (x.m && cart[id] > x.m) { cart[id] = r2(+x.m); moved.push(x.n); } });
+    Object.keys(cart).forEach(id => { const x = item(id); if (!x || !x.a) { gone.push(esc(x ? x.n : "صنف")); delete cart[id]; } else if (x.m && cart[id] > x.m) { cart[id] = r2(+x.m); moved.push(esc(x.n)); } });
     const L = lines(); saveCart();
     if (moved.length && !gone.length) { grid(); btn.disabled = false; btn.textContent = "ابعت الطلب"; return err(`الكمية المتاحة من ${moved.join("، ")} أقل من اللي طلبته، فظبطناها على المتاح. الطلب ما اتبعتش. راجع طلبك ودوس ابعت تاني.`); }
     if (gone.length) { grid(); btn.disabled = false; btn.textContent = "ابعت الطلب"; return err(`للأسف ${gone.join("، ")} خلص من المحل، وشلناه من طلبك. الطلب ما اتبعتش. راجع طلبك ودوس ابعت تاني.`); }
