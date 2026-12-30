@@ -19,7 +19,7 @@
   try { var SS = wrap(window.sessionStorage); Object.defineProperty(window, "sessionStorage", { value: SS, configurable: true }); } catch (e) { }
   var B = window.BroadcastChannel; if (B) window.BroadcastChannel = function (n) { return new B(P + n); };
   window.DF_TEST_LINK = 1;
-  addEventListener("DOMContentLoaded", function () { var b = document.createElement("div"); b.id = "df-test-badge"; b.textContent = "🧪 نسخة تجربة شكل الموبايل — مش للمحلات";
+  addEventListener("DOMContentLoaded", function () { var b = document.createElement("div"); b.id = "df-test-badge"; b.textContent = "🧪 نسخة تجربة شكل الموبايل — مش للمحلات · بناء 15:44";
     b.style.cssText = "position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:2147483647;background:#DC2626;color:#fff;font:800 13px/1 sans-serif;padding:6px 14px;border-radius:0 0 10px 10px;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.25)";
     document.body.appendChild(b); document.title = "تجربة — " + document.title; });
 })();</script>
