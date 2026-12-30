@@ -19,7 +19,7 @@
   try { var SS = wrap(window.sessionStorage); Object.defineProperty(window, "sessionStorage", { value: SS, configurable: true }); } catch (e) { }
   var B = window.BroadcastChannel; if (B) window.BroadcastChannel = function (n) { return new B(P + n); };
   window.DF_TEST_LINK = 1;
-  addEventListener("DOMContentLoaded", function () { var b = document.createElement("div"); b.id = "df-test-badge"; b.textContent = "🧪 1.10.49 النهائي بناء 30/12 16:53 — نسخة تجربة، مش للمحلات"; document.body.appendChild(b); document.title = "تجربة — " + document.title; });
+  addEventListener("DOMContentLoaded", function () { var b = document.createElement("div"); b.id = "df-test-badge"; b.textContent = "🧪 1.10.49 النهائي بناء 30/12 17:42 — نسخة تجربة، مش للمحلات"; document.body.appendChild(b); document.title = "تجربة — " + document.title; });
 })();</script>
 <style>#df-test-badge{position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#DC2626;color:#fff;font:800 11px/18px sans-serif;height:18px;text-align:center;pointer-events:none;white-space:nowrap;overflow:hidden}
 body:has(#df-test-badge) .app{height:calc(100vh - 18px)!important;margin-top:18px}</style>
@@ -1282,7 +1282,9 @@ html:not(.dfm) .bars .bar{min-width:0}
 html:not(.dfm) .bars:has(>.bar:nth-child(15)){gap:4px;padding-inline:4px}
 html:not(.dfm) .bars:has(>.bar:nth-child(15)) .bar span{font-size:10px;letter-spacing:-.2px;white-space:nowrap}
 
-/* /df-desk */</style>
+/* /df-desk */
+@media print{#dfmScrim{display:none!important}}
+</style>
 </head>
 <body>
 <div class="app">
