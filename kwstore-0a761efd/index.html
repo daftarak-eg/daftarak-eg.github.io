@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- CSP: لو اتغيّر أي حرف في السكريبت الداخلي (اللي من غير src)، لازم قيمة sha256 هنا تتحسب تاني (SHA-256 بـ base64 لمحتوى السكريبت)، وإلا الصفحة مش هتشتغل -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-yVo4ICjTICLEOUz64515P2i2bh6W/F1cj9jArSVhPSk=' 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NeDJUUpHnSicET/tSVjsnsAZbL2DLYCrzMlXTrXk7o0=' 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; base-uri 'none'; object-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0F2744">
 <title>المتجر</title>
@@ -214,7 +214,7 @@ function checkout() {
   sheet(`<h2>طلبك</h2>${L.map(l => `<div class="row"><span>${esc(l.it.n)} × ${qn(l.n)}</span><b>${fmt(l.it.p * l.n)}</b></div>`).join("")}
     ${fee ? `<div class="row"><span>التوصيل</span><b>${fmt(fee)}</b></div>` : ""}<div class="row" style="border:0;font-size:17px"><b>الإجمالي</b><b>${fmt(s + fee)}</b></div>
     <label class="f">اسمك</label><input class="inp" id="o_n" maxlength="60" value="${esc(me.n || "")}" autocomplete="name">
-    <label class="f">رقم جوالك</label><input class="inp" id="o_p" inputmode="tel" maxlength="16" value="${esc(me.p || "")}" placeholder="${KW ? "5xxxxxxx" : "05xxxxxxxx"}" style="direction:ltr;text-align:right" autocomplete="tel">
+    <label class="f">${KW ? "رقم تلفونك" : "رقم جوالك"}</label><input class="inp" id="o_p" inputmode="tel" maxlength="16" value="${esc(me.p || "")}" placeholder="${KW ? "5xxxxxxx" : "05xxxxxxxx"}" style="direction:ltr;text-align:right" autocomplete="tel">
     <label class="f">العنوان بالتفصيل</label><textarea class="inp" id="o_a" rows="2" maxlength="300" autocomplete="street-address">${esc(me.a || "")}</textarea>
     <label class="f">ملاحظة (إن وجدت)</label><input class="inp" id="o_t" maxlength="300">
     <label class="f">طريقة الدفع</label>${pays.map((p, i) => `<label class="pay"><input type="radio" name="pay" value="${p}"${i ? "" : " checked"}><span>${PAY[p][0]} ${PAY[p][1]}${p === VFK && ST.vf ? `<small>رقم المحل: <span dir="ltr">${esc(ST.vf)}</span></small>` : ""}${p === "link" ? `<small>يرسل لك المحل رابط الدفع بعد تأكيد الطلب</small>` : ""}${p === "bank" ? `<small>يرسل لك المحل بيانات التحويل بعد تأكيد الطلب</small>` : ""}${p === "cr" ? `<small>يُسجّل المبلغ على حسابك عند المحل</small>` : ""}</span></label>`).join("")}
@@ -239,7 +239,7 @@ async function token() {
 async function send() {
   const n = $("#o_n").value.trim(), p = phLocal(digits($("#o_p").value)), a = $("#o_a").value.trim(), note = $("#o_t").value.trim(), pay = ($("input[name=pay]:checked") || {}).value || "", m = $("#o_m");
   const err = t => { m.innerHTML = `<div class="msg r">${t}</div>`; };
-  if (n.length < 2) return err("اكتب اسمك"); if (!phoneOk(p)) return err(KW ? "اكتب رقم جوال كويتي صحيح من 8 أرقام" : "اكتب رقم جوال سعودي صحيح يبدأ بـ 05"); if (a.length < 5) return err("اكتب العنوان بالتفصيل"); if (!pay) return err("اختر طريقة الدفع");
+  if (n.length < 2) return err("اكتب اسمك"); if (!phoneOk(p)) return err(KW ? "اكتب رقم تلفون كويتي صحيح من 8 أرقام" : "اكتب رقم جوال سعودي صحيح يبدأ بـ 05"); if (a.length < 5) return err("اكتب العنوان بالتفصيل"); if (!pay) return err("اختر طريقة الدفع");
   try { localStorage.setItem("dfst_me_" + CC, JSON.stringify({ n, p, a })); } catch { }
   const btn = $("#o_go"); btn.disabled = true; btn.textContent = "نراجع المخزون...";
   try {
